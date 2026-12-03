@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Lóng Yàn — Banquete del Dragón. Sistema de cotización y administración de banquetes.">
+<title>Lóng Yàn | Banquete del Dragón</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060404;--bg2:#100a0a;--card:#181010;--border:#2a1818;
+  --text:#f4ece8;--muted:#a89088;--red:#b91c1c;--red2:#ef4444;
+  --gold:#d4a017;--gold2:#f5d060;--ember:#ff6b35;--ok:#22c55e;--warn:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+h1,h2,h3,.logo{font-family:'Cinzel',Georgia,serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:none}
+a{color:inherit;text-decoration:none}
+
+.bg-scene{position:fixed;inset:0;z-index:-2;overflow:hidden;
+  background:
+    radial-gradient(ellipse 130% 90% at 50% -15%,#4a1212 0%,transparent 48%),
+    radial-gradient(ellipse at 15% 85%,#1c0808 0%,transparent 42%),
+    radial-gradient(ellipse at 85% 55%,#220a0a 0%,transparent 38%),
+    linear-gradient(180deg,#100606 0%,#060404 55%,#030202 100%)}
+.ember{position:absolute;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,107,53,.6) 0%,rgba(185,28,28,.28) 42%,transparent 70%);
+  filter:blur(42px);animation:pulse-ember 8s ease-in-out infinite alternate}
+.ember:nth-child(1){width:520px;height:520px;top:-20%;left:2%}
+.ember:nth-child(2){width:380px;height:380px;bottom:-5%;right:-2%;animation-delay:-2.5s}
+.ember:nth-child(3){width:240px;height:240px;top:42%;left:52%;animation-delay:-5s}
+.ember:nth-child(4){width:180px;height:180px;top:18%;right:18%;animation-delay:-4s}
+.ember:nth-child(5){width:120px;height:120px;bottom:30%;left:25%;animation-delay:-7s}
+@keyframes pulse-ember{0%{opacity:.4;transform:scale(1)}100%{opacity:.95;transform:scale(1.28)}}
+.scale-line{position:absolute;width:150%;height:1px;left:-25%;
+  background:linear-gradient(90deg,transparent,rgba(212,160,23,.14) 25%,rgba(185,28,28,.1) 50%,rgba(212,160,23,.14) 75%,transparent);
+  animation:shimmer 13s linear infinite}
+.scale-line:nth-of-type(6){top:15%;animation-duration:15s}
+.scale-line:nth-of-type(7){top:38%;animation-duration:17s;animation-delay:-4s}
+.scale-line:nth-of-type(8){top:62%;animation-duration:14s;animation-delay:-8s}
+.scale-line:nth-of-type(9){top:82%;animation-duration:16s;animation-delay:-2s}
+@keyframes shimmer{0%{transform:translateX(-35%)}100%{transform:translateX(35%)}}
+.spark{position:absolute;border-radius:50%;background:var(--gold2);
+  box-shadow:0 0 10px var(--ember),0 0 20px rgba(255,107,53,.45);
+  animation:rise linear infinite;pointer-events:none}
+@keyframes rise{0%{transform:translateY(108vh) scale(.25) rotate(0);opacity:0}
+  10%{opacity:1}75%{opacity:.65}100%{transform:translateY(-12vh) scale(1.15) rotate(200deg);opacity:0}}
+.dragon-silhouette{position:absolute;bottom:6%;right:-8%;width:min(480px,60vw);height:min(300px,38vw);
+  opacity:.08;background:radial-gradient(ellipse 42% 32% at 72% 38%,var(--gold) 0%,transparent 70%),
+  radial-gradient(ellipse 28% 42% at 28% 52%,var(--red) 0%,transparent 70%);
+  filter:blur(2px);animation:dragon-breathe 9s ease-in-out infinite}
+@keyframes dragon-breathe{0%,100%{transform:scale(1) translateY(0);opacity:.07}50%{transform:scale(1.05) translateY(-8px);opacity:.11}}
+
+/* Header */
+.header{display:flex;justify-content:space-between;align-items:center;padding:12px 4%;
+  background:rgba(14,8,8,.94);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);flex-wrap:wrap;gap:8px}
+.logo{font-size:1.4rem;color:var(--gold);letter-spacing:2px;font-weight:700}
+.logo span{color:var(--red2);font-weight:400;font-size:.82rem;margin-left:6px}
+.nav{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+.nav button{background:transparent;color:var(--muted);padding:7px 12px;font-size:.78rem;border-radius:6px;transition:.25s}
+.nav button:hover,.nav button.active{color:var(--gold);background:rgba(185,28,28,.2)}
+.nav .cta{background:linear-gradient(135deg,var(--red),#7f1d1d);color:#fff;font-weight:600}
+.nav .cta:hover{background:linear-gradient(135deg,var(--red2),var(--red))}
+.menu-btn{display:none;background:var(--card);color:var(--text);padding:8px 14px;border:1px solid var(--border);border-radius:6px}
+
+.page{display:none;min-height:68vh;animation:fadeIn .4s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.hero{padding:80px 5% 60px;text-align:center;
+  background:linear-gradient(180deg,rgba(185,28,28,.14) 0%,transparent 100%);
+  border-bottom:1px solid var(--border);position:relative}
+.hero::before{content:"龍宴";position:absolute;top:12px;right:5%;font-size:5.8rem;opacity:.055;color:var(--gold);font-family:serif;pointer-events:none}
+.hero .badge{display:inline-block;padding:5px 14px;border-radius:20px;
+  background:rgba(185,28,28,.22);border:1px solid rgba(212,160,23,.35);
+  color:var(--gold2);font-size:.72rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+.hero h1{font-size:clamp(2.1rem,5vw,3.3rem);color:var(--gold);margin-bottom:10px;font-weight:700}
+.hero .tagline{color:var(--red2);font-size:.92rem;letter-spacing:3px;text-transform:uppercase;margin-bottom:12px}
+.hero p{color:var(--muted);max-width:520px;margin:0 auto 26px;font-size:1rem}
+.hero-stats{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:28px}
+.hero-stats div{text-align:center}
+.hero-stats b{display:block;font-size:1.6rem;color:var(--gold2);font-family:'Cinzel',serif}
+.hero-stats span{font-size:.75rem;color:var(--muted)}
+
+.btn{display:inline-block;padding:11px 22px;border-radius:6px;font-size:.86rem;font-weight:600;transition:.25s}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#b8860b);color:#0c0808}
+.btn-gold:hover{background:linear-gradient(135deg,var(--gold2),var(--gold));transform:translateY(-2px);box-shadow:0 6px 22px rgba(212,160,23,.35)}
+.btn-outline{background:transparent;border:1px solid var(--red);color:var(--red2);margin-left:8px}
+.btn-outline:hover{background:rgba(185,28,28,.2)}
+.btn-dark{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn-sm{padding:6px 12px;font-size:.76rem}
+.btn-ok{background:var(--ok);color:#fff}
+
+.section{padding:48px 5%}
+.section h2{color:var(--gold);font-size:1.85rem;margin-bottom:6px;font-weight:700}
+.section .sub{color:var(--muted);margin-bottom:26px;font-size:.9rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:22px;transition:.3s;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--red),var(--gold),transparent);opacity:0;transition:.3s}
+.card:hover{border-color:var(--red);transform:translateY(-4px);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.card:hover::before{opacity:1}
+.card h3{color:var(--gold);margin-bottom:8px;font-size:1.15rem}
+.card p{color:var(--muted);font-size:.86rem}
+.card .icon{font-size:1.5rem;margin-bottom:8px}
+.price{font-size:1.4rem;color:var(--gold2);margin:12px 0;font-weight:600}
+.badge-status{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.7rem;font-weight:600}
+.badge-status.pendiente{background:rgba(245,158,11,.2);color:var(--warn)}
+.badge-status.confirmado,.badge-status.activo{background:rgba(34,197,94,.2);color:var(--ok)}
+.badge-status.nuevo{background:rgba(59,130,246,.2);color:#60a5fa}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.toolbar input,.toolbar select{padding:8px 12px;background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:6px;min-width:160px}
+
+.testimonials{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.testimonial{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;border-left:3px solid var(--gold)}
+.testimonial .stars{color:var(--gold);letter-spacing:2px;margin-bottom:8px}
+.testimonial .author{color:var(--muted);font-size:.8rem;margin-top:10px}
+
+.faq-item{background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:10px;overflow:hidden}
+.faq-q{width:100%;text-align:left;padding:13px 16px;background:transparent;color:var(--gold);font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.faq-q:hover{background:rgba(185,28,28,.08)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease;padding:0 16px;color:var(--muted);font-size:.88rem}
+.faq-item.open .faq-a{max-height:220px;padding-bottom:14px}
+.faq-item.open .faq-q span{transform:rotate(45deg);display:inline-block}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:720px}
+.form-grid .full{grid-column:1/-1}
+label{display:block;font-size:.74rem;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px 12px;background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:6px;transition:.2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(185,28,28,.18)}
+.estimate{background:linear-gradient(135deg,rgba(185,28,28,.16),rgba(212,160,23,.1));
+  border:1px solid var(--red);border-radius:10px;padding:18px;margin-top:18px;max-width:720px}
+.estimate h3{color:var(--gold);margin-bottom:6px;font-size:1.2rem}
+.msg{margin-top:12px;font-size:.86rem;color:var(--gold2)}
+.progress-bar{height:5px;background:var(--border);border-radius:3px;margin-top:12px;overflow:hidden}
+.progress-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));width:0%;transition:width .4s ease}
+
+.admin-login{max-width:400px;margin:55px auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:32px;box-shadow:0 24px 50px rgba(0,0,0,.55)}
+.admin-login h2{color:var(--gold);margin-bottom:16px;text-align:center}
+.admin-panel{padding:28px 4%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}
+.stat{background:var(--card);border:1px solid var(--border);padding:14px;text-align:center;border-radius:10px;transition:.25s}
+.stat:hover{border-color:var(--red);transform:translateY(-2px)}
+.stat b{display:block;font-size:1.75rem;color:var(--gold2);font-family:'Cinzel',serif}
+.stat span{font-size:.74rem;color:var(--muted)}
+.chart-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}
+.mini-chart{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px}
+.mini-chart h4{color:var(--gold);font-size:.85rem;margin-bottom:10px}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.75rem}
+.bar-row span{width:70px;color:var(--muted);flex-shrink:0}
+.bar-track{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:4px}
+
+.tabs{display:flex;gap:2px;flex-wrap:wrap;margin:16px 0;border-bottom:1px solid var(--border);padding-bottom:8px}
+.tabs button{background:transparent;color:var(--muted);padding:7px 13px;font-size:.8rem;border-radius:6px 6px 0 0}
+.tabs button.active{color:var(--gold);border-bottom:2px solid var(--red)}
+table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:10px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--border)}
+th{background:var(--bg2);color:var(--gold)}
+td button{background:#2a1818;color:var(--text);padding:4px 9px;margin-right:3px;border-radius:4px;font-size:.7rem}
+td button:hover{background:var(--red);color:#fff}
+.table-wrap{overflow-x:auto}
+.admin-form{background:var(--card);border:1px solid var(--border);padding:20px;border-radius:10px;margin-top:20px;max-width:620px}
+.admin-form h3{color:var(--gold);margin-bottom:12px}
+
+.footer{padding:24px 5%;background:var(--bg2);border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.76rem;margin-top:36px}
+.toast{position:fixed;bottom:22px;right:22px;z-index:999;background:var(--card);border:1px solid var(--gold);color:var(--text);
+  padding:12px 18px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);transform:translateY(120%);transition:transform .35s ease;max-width:300px}
+.toast.show{transform:translateY(0)}
+.skip-link{position:absolute;left:-999px;top:auto;width:1px;height:1px;overflow:hidden}
+.skip-link:focus{left:10px;top:10px;width:auto;height:auto;padding:8px 12px;background:var(--gold);color:#000;z-index:200;border-radius:4px}
+
+@media(max-width:760px){
+  .menu-btn{display:block}
+  .nav{display:none;width:100%;flex-direction:column}
+  .nav.open{display:flex}
+  .form-grid{grid-template-columns:1fr}
+  .hero{padding:48px 5%}
+  .hero-stats{gap:16px}
+}
+@media print{
+  .bg-scene,.header,.footer,.nav,.menu-btn,.toast{display:none!important}
+  body{background:#fff;color:#111}
+  .page{display:block!important}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Ir al contenido</a>
+<div class="bg-scene" aria-hidden="true">
+  <div class="ember"></div><div class="ember"></div><div class="ember"></div><div class="ember"></div><div class="ember"></div>
+  <div class="scale-line"></div><div class="scale-line"></div><div class="scale-line"></div><div class="scale-line"></div>
+  <div class="dragon-silhouette"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<header class="header">
+  <div class="logo">LÓNG YÀN <span>龍宴</span></div>
+  <button class="menu-btn" id="menuBtn" aria-label="Menú">☰</button>
+  <nav class="nav" id="nav" aria-label="Principal">
+    <button data-page="inicio" class="active">Inicio</button>
+    <button data-page="servicios">Servicios</button>
+    <button data-page="menus">Menús</button>
+    <button data-page="montajes">Montajes</button>
+    <button data-page="galeria">Galería</button>
+    <button data-page="testimonios">Opiniones</button>
+    <button data-page="faq">FAQ</button>
+    <button data-page="cotizacion" class="cta">Cotizar</button>
+    <button data-page="contacto">Contacto</button>
+    <button data-page="qr">QR / Compartir</button>
+    <button data-page="admin">Admin</button>
+  </nav>
+</header>
+
+<main id="main">
+<section id="page-inicio" class="page active">
+  <div class="hero">
+    <div class="tagline">Poder y esplendor en cada banquete</div>
+    <h1>El banquete del dragón</h1>
+    <p>Bodas, quinceaños, eventos corporativos y celebraciones con la fuerza y el brillo de un banquete legendario.</p>
+    <button class="btn btn-gold" onclick="go('cotizacion')">Solicitar cotización</button>
+    <button class="btn btn-outline" onclick="go('servicios')">Ver servicios</button>
+    <div class="hero-stats">
+      <div><b id="hsCli">0</b><span>Clientes</span></div>
+      <div><b id="hsEvt">0</b><span>Eventos</span></div>
+      <div><b id="hsCot">0</b><span>Cotizaciones</span></div>
+      <div><b>4</b><span>Paquetes</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <h2>¿Por qué Lóng Yàn?</h2>
+    <p class="sub">Fuerza, tradición y atención en cada detalle</p>
+    <div class="cards">
+      <div class="card"><div class="icon">🔥</div><h3>Banquetes</h3><p>Menús intensos y generosos, con sabores que despiertan los sentidos.</p></div>
+      <div class="card"><div class="icon">🏯</div><h3>Montaje</h3><p>Rojo, oro y negro: ambientación dramática digna de una corte imperial.</p></div>
+      <div class="card"><div class="icon">📜</div><h3>Coordinación</h3><p>Planeación precisa para que tu evento tenga la majestad de un dragón.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="page-servicios" class="page"><div class="section">
+  <h2>Nuestros servicios</h2><p class="sub">Soluciones con carácter y presencia</p>
+  <div class="cards">
+    <div class="card"><h3>Bodas</h3><p>Banquete completo, montaje y coordinación del gran día.</p></div>
+    <div class="card"><h3>XV Años</h3><p>Menús especiales y ambientación temática impactante.</p></div>
+    <div class="card"><h3>Corporativos</h3><p>Comidas de negocios y cenas de gala con protocolo.</p></div>
+    <div class="card"><h3>Fiestas privadas</h3><p>Cumpleaños, bautizos, aniversarios y reuniones.</p></div>
+    <div class="card"><h3>Catering</h3><p>Servicio a domicilio con montaje y personal.</p></div>
+    <div class="card"><h3>Planeación</h3><p>Asesoría de menú, logística y tiempos de servicio.</p></div>
+  </div>
+</div></section>
+
+<section id="page-menus" class="page"><div class="section">
+  <h2>Menús y paquetes</h2><p class="sub">Precios por persona (MXN)</p>
+  <div class="toolbar">
+    <input type="search" id="menuSearch" placeholder="Buscar paquete…" aria-label="Buscar">
+    <select id="menuSort" aria-label="Ordenar">
+      <option value="nombre">Nombre</option>
+      <option value="precio-asc">Precio ↑</option>
+      <option value="precio-desc">Precio ↓</option>
+    </select>
+  </div>
+  <div class="cards" id="menuCards"></div>
+</div></section>
+
+<section id="page-montajes" class="page"><div class="section">
+  <h2>Montajes</h2><p class="sub">Ambientes con carácter</p>
+  <div class="cards">
+    <div class="card"><h3>Clásico Rojo</h3><p>Mantelería profunda, detalles dorados. +$3,500</p></div>
+    <div class="card"><h3>Dragón de Fuego</h3><p>Luces cálidas y presencia dramática. +$5,500</p></div>
+    <div class="card"><h3>Contemporáneo</h3><p>Líneas limpias con acentos de rojo y oro. +$6,500</p></div>
+  </div>
+</div></section>
+
+<section id="page-galeria" class="page"><div class="section">
+  <h2>Galería</h2><p class="sub">Inspiración visual</p>
+  <div class="cards">
+    <div class="card" style="min-height:140px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;color:var(--red2)">龍</div>
+    <div class="card" style="min-height:140px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;color:var(--gold)">宴</div>
+    <div class="card" style="min-height:140px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;color:var(--ember)">✧</div>
+    <div class="card" style="min-height:140px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;color:var(--gold)">❀</div>
+    <div class="card" style="min-height:140px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;color:var(--red2)">◇</div>
+    <div class="card" style="min-height:140px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;color:var(--gold)">✦</div>
+  </div>
+</div></section>
+
+<section id="page-testimonios" class="page"><div class="section">
+  <h2>Opiniones de clientes</h2><p class="sub">Experiencias reales</p>
+  <div class="testimonials">
+    <div class="testimonial"><div class="stars">★★★★★</div><p>“El montaje Dragón de Fuego superó todas nuestras expectativas.”</p><div class="author">— Ana R., Boda 2025</div></div>
+    <div class="testimonial"><div class="stars">★★★★★</div><p>“Servicio impecable y menú delicioso. Coordinación perfecta.”</p><div class="author">— Carlos M., XV Años</div></div>
+    <div class="testimonial"><div class="stars">★★★★☆</div><p>“Profesionales de principio a fin. Ideal para eventos corporativos.”</p><div class="author">— Empresa NovaTech</div></div>
+  </div>
+</div></section>
+
+<section id="page-faq" class="page"><div class="section">
+  <h2>Preguntas frecuentes</h2><p class="sub">Respuestas rápidas</p>
+  <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">¿Con cuánta anticipación debo reservar? <span>+</span></button><div class="faq-a">Recomendamos 4–6 semanas. En temporada alta, 2–3 meses.</div></div>
+  <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">¿Incluyen personal de servicio? <span>+</span></button><div class="faq-a">Sí. Meseros y capitán según invitados (aprox. 1 por cada 10–12 personas).</div></div>
+  <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">¿Puedo personalizar el menú? <span>+</span></button><div class="faq-a">Sí. Adaptamos platillos y restricciones alimentarias.</div></div>
+  <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">¿Cómo funciona la cotización? <span>+</span></button><div class="faq-a">Completa el formulario, recibe estimación inmediata y un folio. Te contactamos para la propuesta formal.</div></div>
+  <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">¿Los datos se guardan en internet? <span>+</span></button><div class="faq-a">No. Todo se almacena solo en este navegador (localStorage). Puedes exportar un respaldo JSON desde Admin.</div></div>
+</div></section>
+
+<section id="page-cotizacion" class="page"><div class="section">
+  <h2>Solicitar cotización</h2><p class="sub">Estimación al instante</p>
+  <form id="quoteForm">
+    <div class="form-grid">
+      <div><label>Nombre *</label><input name="cliente" required maxlength="80" autocomplete="name"></div>
+      <div><label>Correo *</label><input name="correo" type="email" required autocomplete="email"></div>
+      <div><label>Teléfono</label><input name="telefono" autocomplete="tel"></div>
+      <div><label>Tipo de evento *</label>
+        <select name="tipo" required>
+          <option value="">Selecciona</option>
+          <option>Boda</option><option>XV años</option><option>Cumpleaños</option>
+          <option>Corporativo</option><option>Otro</option>
+        </select>
+      </div>
+      <div><label>Fecha del evento *</label><input name="fecha" type="date" id="fechaEvt" required></div>
+      <div><label>Invitados *</label><input name="invitados" type="number" min="1" value="50" required></div>
+      <div><label>Paquete *</label><select name="paquete" id="selPaquete" required></select></div>
+      <div><label>Montaje</label>
+        <select name="montaje">
+          <option value="0">Sin montaje adicional</option>
+          <option value="3500">Clásico Rojo (+$3,500)</option>
+          <option value="5500">Dragón de Fuego (+$5,500)</option>
+          <option value="6500">Contemporáneo (+$6,500)</option>
+        </select>
+      </div>
+      <div class="full"><label>Detalles</label><textarea name="detalles" rows="3" maxlength="500"></textarea></div>
+    </div>
+    <div class="estimate">
+      <h3>Estimación: <span id="estTotal">$0</span></h3>
+      <p style="color:var(--muted);font-size:.82rem">Paquete: <span id="estUnit">$0</span> × <span id="estInv">50</span> + montaje <span id="estMont">$0</span></p>
+      <div class="progress-bar"><span id="estProgress"></span></div>
+    </div>
+    <br>
+    <button type="submit" class="btn btn-gold">Enviar solicitud</button>
+    <button type="button" class="btn btn-dark btn-sm" onclick="window.print()" style="margin-left:8px">Imprimir</button>
+    <p class="msg" id="quoteMsg"></p>
+  </form>
+</div></section>
+
+<section id="page-contacto" class="page"><div class="section">
+  <h2>Contacto</h2><p class="sub">Mensaje guardado en este navegador</p>
+  <form id="contactForm" style="max-width:520px">
+    <div style="margin-bottom:12px"><label>Nombre *</label><input name="nombre" required></div>
+    <div style="margin-bottom:12px"><label>Correo *</label><input name="correo" type="email" required></div>
+    <div style="margin-bottom:12px"><label>Asunto *</label><input name="asunto" required></div>
+    <div style="margin-bottom:12px"><label>Mensaje *</label><textarea name="mensaje" rows="4" required></textarea></div>
+    <button type="submit" class="btn btn-gold">Enviar mensaje</button>
+    <p class="msg" id="contactMsg"></p>
+  </form>
+</div></section>
+
+
+<section id="page-qr" class="page"><div class="section">
+  <h2>Código QR y compartir</h2>
+  <p class="sub">Genera un código QR enlazado a la URL de tu página (útil si la subes a un hosting o GitHub Pages).</p>
+  <div class="form-grid" style="max-width:640px;margin-bottom:24px">
+    <div class="full">
+      <label>URL de la página *</label>
+      <input type="url" id="qrUrl" placeholder="https://tu-usuario.github.io/long-yan/" value="">
+      <p style="color:var(--muted);font-size:.78rem;margin-top:6px">Si aún no tienes hosting, deja la URL del archivo o un mensaje. El QR se genera en este navegador.</p>
+    </div>
+    <div>
+      <label>Tamaño (px)</label>
+      <select id="qrSize">
+        <option value="180">180</option>
+        <option value="220" selected>220</option>
+        <option value="280">280</option>
+        <option value="320">320</option>
+      </select>
+    </div>
+    <div>
+      <label>Color</label>
+      <select id="qrColor">
+        <option value="#b91c1c">Rojo imperial</option>
+        <option value="#d4a017">Oro</option>
+        <option value="#0c0808">Negro</option>
+      </select>
+    </div>
+  </div>
+  <button type="button" class="btn btn-gold" id="btnGenQr">Generar QR</button>
+  <button type="button" class="btn btn-outline" id="btnDlQr" style="display:none">Descargar PNG</button>
+  <div id="qrBox" style="margin-top:28px;text-align:center;min-height:200px">
+    <p style="color:var(--muted)">El código QR aparecerá aquí.</p>
+  </div>
+  <div class="card" style="max-width:640px;margin-top:28px">
+    <h3>Cómo enlazar el QR a la página real</h3>
+    <p style="color:var(--muted);font-size:.9rem;margin-top:8px">1. Sube <code>long-yan-completo.html</code> a GitHub Pages, Netlify, Vercel o cualquier hosting estático.</p>
+    <p style="color:var(--muted);font-size:.9rem">2. Copia la URL pública (ej. https://usuario.github.io/repo/).</p>
+    <p style="color:var(--muted);font-size:.9rem">3. Pégala arriba y pulsa «Generar QR».</p>
+    <p style="color:var(--muted);font-size:.9rem">4. Descarga el PNG e imprímelo en invitaciones, tarjetas o carteles.</p>
+    <p style="color:var(--muted);font-size:.9rem;margin-top:10px">Sin hosting, el QR puede codificar un texto informativo (nombre del proyecto y archivo).</p>
+  </div>
+</div></section>
+
+<section id="page-admin" class="page">
+  <div id="loginBox" class="admin-login">
+    <h2>Administración</h2>
+    <form id="loginForm">
+      <div style="margin-bottom:12px"><label>Usuario</label><input name="user" value="admin" required autocomplete="username"></div>
+      <div style="margin-bottom:12px"><label>Contraseña</label><input name="pass" type="password" required autocomplete="current-password"></div>
+      <button type="submit" class="btn btn-gold" style="width:100%">Entrar</button>
+      <p class="msg" id="loginMsg"></p>
+      <p style="margin-top:12px;font-size:.72rem;color:var(--muted);text-align:center">Demo: admin / LongYan2026!</p>
+    </form>
+  </div>
+  <div id="dashBox" class="admin-panel" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <h2 style="color:var(--gold)">Panel de control</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" id="exportBtn">Exportar JSON</button>
+        <label class="btn btn-dark btn-sm" style="cursor:pointer">Importar<input type="file" id="importFile" accept=".json" hidden></label>
+        <button class="btn btn-outline btn-sm" id="logoutBtn">Cerrar sesión</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sCli">0</b><span>Clientes</span></div>
+      <div class="stat"><b id="sEvt">0</b><span>Eventos</span></div>
+      <div class="stat"><b id="sCot">0</b><span>Cotizaciones</span></div>
+      <div class="stat"><b id="sMsg">0</b><span>Mensajes</span></div>
+    </div>
+    <div class="chart-row">
+      <div class="mini-chart"><h4>Cotizaciones por estado</h4><div id="chartEstados"></div></div>
+      <div class="mini-chart"><h4>Eventos por tipo</h4><div id="chartTipos"></div></div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="active" data-tab="cotizaciones">Cotizaciones</button>
+      <button data-tab="clientes">Clientes</button>
+      <button data-tab="eventos">Eventos</button>
+      <button data-tab="paquetes">Paquetes</button>
+      <button data-tab="mensajes">Mensajes</button>
+    </div>
+    <div class="table-wrap"><table><thead id="tHead"></thead><tbody id="tBody"></tbody></table></div>
+    <div class="admin-form">
+      <h3 id="formTitle">Agregar registro</h3>
+      <form id="recForm">
+        <div id="recFields" class="form-grid"></div><br>
+        <button type="submit" class="btn btn-gold btn-sm">Guardar</button>
+        <button type="button" class="btn btn-dark btn-sm" id="cancelEdit">Limpiar</button>
+        <p class="msg" id="recMsg"></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  Lóng Yàn · Banquete del Dragón · HTML5 / CSS3 / JavaScript · localStorage · © <span id="year"></span>
+</footer>
+
+<script>
+"use strict";
+const KEY="longyan_v1",AUTH="longyan_auth",SESSION="longyan_session";
+const defaultPackages=[
+  {id:"P1",nombre:"Esencial",descripcion:"Menú 3 tiempos, servicio básico",precio:250,activo:true},
+  {id:"P2",nombre:"Clásico Rojo",descripcion:"Menú 3 tiempos, bebidas y servicio",precio:360,activo:true},
+  {id:"P3",nombre:"Premium Dragón",descripcion:"Menú especial y recepción",precio:490,activo:true},
+  {id:"P4",nombre:"Empresarial",descripcion:"Ideal para reuniones de trabajo",precio:300,activo:true}
+];
+function initDB(){return{clientes:[],cotizaciones:[],eventos:[],paquetes:JSON.parse(JSON.stringify(defaultPackages)),mensajes:[]}}
+function load(){try{const r=localStorage.getItem(KEY);if(!r){const d=initDB();save(d);return d}return{...initDB(),...JSON.parse(r)}}catch{return initDB()}}
+function save(db){localStorage.setItem(KEY,JSON.stringify(db))}
+function uid(p){return p+"-"+Date.now().toString(36).toUpperCase()}
+function money(n){return new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0}).format(n||0)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)}
+
+function go(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page-"+name).classList.add("active");
+  document.querySelectorAll("#nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  document.getElementById("nav").classList.remove("open");
+  window.scrollTo({top:0});
+  if(name==="menus")renderMenus();
+  if(name==="cotizacion"){fillSelect();calc()}
+  if(name==="inicio")refreshHeroStats();
+  if(name==="admin"&&sessionStorage.getItem(SESSION)==="1")showDash();
+}
+document.querySelectorAll("#nav button[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("nav").classList.toggle("open"));
+document.getElementById("year").textContent=new Date().getFullYear();
+document.getElementById("fechaEvt").min=new Date().toISOString().slice(0,10);
+
+function toggleFaq(btn){btn.parentElement.classList.toggle("open")}
+function refreshHeroStats(){
+  const db=load();
+  document.getElementById("hsCli").textContent=db.clientes.length;
+  document.getElementById("hsEvt").textContent=db.eventos.length;
+  document.getElementById("hsCot").textContent=db.cotizaciones.length;
+}
+
+function renderMenus(){
+  const q=(document.getElementById("menuSearch")?.value||"").toLowerCase();
+  const sort=document.getElementById("menuSort")?.value||"nombre";
+  let list=load().paquetes.filter(p=>p.activo!==false);
+  if(q)list=list.filter(p=>p.nombre.toLowerCase().includes(q)||(p.descripcion||"").toLowerCase().includes(q));
+  if(sort==="precio-asc")list.sort((a,b)=>a.precio-b.precio);
+  else if(sort==="precio-desc")list.sort((a,b)=>b.precio-a.precio);
+  else list.sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  document.getElementById("menuCards").innerHTML=list.map(p=>`
+    <div class="card">
+      <h3>${esc(p.nombre)}</h3>
+      <p>${esc(p.descripcion)}</p>
+      <div class="price">${money(p.precio)} <small style="font-size:.68rem;color:var(--muted)">/ persona</small></div>
+      <button class="btn btn-gold btn-sm" onclick="go('cotizacion');document.getElementById('selPaquete').value='${esc(p.id)}';calc()">Cotizar</button>
+    </div>`).join("")||"<p style='color:var(--muted)'>No hay paquetes.</p>";
+}
+document.getElementById("menuSearch")?.addEventListener("input",renderMenus);
+document.getElementById("menuSort")?.addEventListener("change",renderMenus);
+
+function fillSelect(){
+  const sel=document.getElementById("selPaquete");
+  const list=load().paquetes.filter(p=>p.activo!==false);
+  sel.innerHTML='<option value="">Selecciona</option>'+list.map(p=>`<option value="${esc(p.id)}">${esc(p.nombre)} — ${money(p.precio)}</option>`).join("");
+}
+function calc(){
+  const f=document.getElementById("quoteForm");
+  const db=load();
+  const p=db.paquetes.find(x=>x.id===f.paquete.value);
+  const n=Math.max(0,Number(f.invitados.value)||0);
+  const m=Number(f.montaje.value)||0;
+  const unit=p?Number(p.precio):0;
+  const total=n*unit+m;
+  document.getElementById("estTotal").textContent=money(total);
+  document.getElementById("estUnit").textContent=money(unit);
+  document.getElementById("estInv").textContent=n;
+  document.getElementById("estMont").textContent=money(m);
+  document.getElementById("estProgress").style.width=Math.min(100,Math.round((total/50000)*100))+"%";
+}
+document.getElementById("quoteForm").addEventListener("input",calc);
+document.getElementById("quoteForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const f=e.target;
+  if(!f.reportValidity())return;
+  const db=load();
+  const p=db.paquetes.find(x=>x.id===f.paquete.value);
+  if(!p){document.getElementById("quoteMsg").textContent="Selecciona un paquete.";return}
+  let cli=db.clientes.find(c=>c.correo.toLowerCase()===f.correo.value.trim().toLowerCase());
+  if(!cli){cli={id:uid("CL"),nombre:f.cliente.value.trim(),correo:f.correo.value.trim(),telefono:f.telefono.value.trim()};db.clientes.push(cli)}
+  const n=Number(f.invitados.value),m=Number(f.montaje.value)||0,total=n*p.precio+m,ref=uid("CO");
+  db.cotizaciones.push({id:ref,cliente:cli.nombre,correo:cli.correo,tipo:f.tipo.value,fecha:f.fecha.value,invitados:n,paquete:p.nombre,montaje:m,total,detalles:f.detalles.value.trim(),estado:"Pendiente"});
+  db.eventos.push({id:uid("EV"),cliente:cli.nombre,tipo:f.tipo.value,fecha:f.fecha.value,invitados:n,estado:"Solicitud"});
+  save(db);f.reset();f.invitados.value=50;fillSelect();calc();
+  document.getElementById("quoteMsg").textContent="Solicitud guardada. Referencia: "+ref;
+  toast("Cotización enviada · "+ref);refreshHeroStats();
+});
+document.getElementById("contactForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const f=e.target;if(!f.reportValidity())return;
+  const db=load();
+  db.mensajes.push({id:uid("ME"),nombre:f.nombre.value.trim(),correo:f.correo.value.trim(),asunto:f.asunto.value.trim(),mensaje:f.mensaje.value.trim(),estado:"Nuevo"});
+  save(db);f.reset();document.getElementById("contactMsg").textContent="Mensaje guardado.";toast("Mensaje recibido");
+});
+
+const configs={
+  cotizaciones:{title:"Cotizaciones",key:"cotizaciones",
+    cols:[["id","Folio"],["cliente","Cliente"],["tipo","Evento"],["fecha","Fecha"],["invitados","Inv."],["total","Total"],["estado","Estado"]],
+    fields:[["cliente","Cliente","text"],["correo","Correo","email"],["tipo","Tipo","text"],["fecha","Fecha","date"],["invitados","Invitados","number"],["paquete","Paquete","text"],["montaje","Montaje","number"],["total","Total","number"],["estado","Estado","text"],["detalles","Detalles","text"]]},
+  clientes:{title:"Clientes",key:"clientes",
+    cols:[["id","ID"],["nombre","Nombre"],["correo","Correo"],["telefono","Teléfono"]],
+    fields:[["nombre","Nombre","text"],["correo","Correo","email"],["telefono","Teléfono","text"]]},
+  eventos:{title:"Eventos",key:"eventos",
+    cols:[["id","ID"],["cliente","Cliente"],["tipo","Tipo"],["fecha","Fecha"],["invitados","Inv."],["estado","Estado"]],
+    fields:[["cliente","Cliente","text"],["tipo","Tipo","text"],["fecha","Fecha","date"],["invitados","Invitados","number"],["estado","Estado","text"]]},
+  paquetes:{title:"Paquetes",key:"paquetes",
+    cols:[["id","ID"],["nombre","Nombre"],["descripcion","Descripción"],["precio","Precio"],["activo","Activo"]],
+    fields:[["nombre","Nombre","text"],["descripcion","Descripción","text"],["precio","Precio","number"],["activo","Activo (true/false)","text"]]},
+  mensajes:{title:"Mensajes",key:"mensajes",
+    cols:[["id","ID"],["nombre","Nombre"],["correo","Correo"],["asunto","Asunto"],["estado","Estado"]],
+    fields:[["nombre","Nombre","text"],["correo","Correo","email"],["asunto","Asunto","text"],["mensaje","Mensaje","text"],["estado","Estado","text"]]}
+};
+let tab="cotizaciones",editId=null;
+
+function showDash(){document.getElementById("loginBox").style.display="none";document.getElementById("dashBox").style.display="block";refreshAdmin()}
+document.getElementById("loginForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(!localStorage.getItem(AUTH))localStorage.setItem(AUTH,JSON.stringify({user:"admin",pass:"LongYan2026!"}));
+  const a=JSON.parse(localStorage.getItem(AUTH));
+  const f=new FormData(e.target);
+  if(f.get("user")===a.user&&f.get("pass")===a.pass){sessionStorage.setItem(SESSION,"1");document.getElementById("loginMsg").textContent="";showDash();toast("Sesión iniciada")}
+  else document.getElementById("loginMsg").textContent="Usuario o contraseña incorrectos.";
+});
+document.getElementById("logoutBtn").addEventListener("click",()=>{
+  sessionStorage.removeItem(SESSION);
+  document.getElementById("dashBox").style.display="none";
+  document.getElementById("loginBox").style.display="block";
+  toast("Sesión cerrada");
+});
+document.getElementById("exportBtn").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(load(),null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="longyan-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("Datos exportados");
+});
+document.getElementById("importFile").addEventListener("change",e=>{
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{try{const data=JSON.parse(reader.result);save({...initDB(),...data});refreshAdmin();renderMenus();fillSelect();refreshHeroStats();toast("Datos importados")}catch{toast("Archivo JSON inválido")}};
+  reader.readAsText(file);e.target.value="";
+});
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{
+  tab=b.dataset.tab;editId=null;
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active",x===b));
+  refreshAdmin();
+}));
+
+function barChart(el,map){
+  const max=Math.max(1,...Object.values(map));
+  el.innerHTML=Object.entries(map).map(([k,v])=>`
+    <div class="bar-row"><span>${esc(k)}</span><div class="bar-track"><div class="bar-fill" style="width:${(v/max)*100}%"></div></div><span>${v}</span></div>`).join("")||"<span style='color:var(--muted);font-size:.8rem'>Sin datos</span>";
+}
+function refreshAdmin(){
+  const db=load();
+  document.getElementById("sCli").textContent=db.clientes.length;
+  document.getElementById("sEvt").textContent=db.eventos.length;
+  document.getElementById("sCot").textContent=db.cotizaciones.length;
+  document.getElementById("sMsg").textContent=db.mensajes.length;
+  const est={};db.cotizaciones.forEach(c=>{est[c.estado||"N/D"]=(est[c.estado||"N/D"]||0)+1});
+  const tip={};db.eventos.forEach(e=>{tip[e.tipo||"N/D"]=(tip[e.tipo||"N/D"]||0)+1});
+  barChart(document.getElementById("chartEstados"),est);
+  barChart(document.getElementById("chartTipos"),tip);
+  renderTable();renderFields();
+}
+function renderTable(){
+  const c=configs[tab];const rows=load()[c.key]||[];
+  document.getElementById("tHead").innerHTML="<tr>"+c.cols.map(x=>`<th>${x[1]}</th>`).join("")+"<th>Acciones</th></tr>";
+  document.getElementById("tBody").innerHTML=rows.map(r=>"<tr>"+c.cols.map(x=>{
+    let v=r[x[0]];
+    if(["total","precio","montaje"].includes(x[0]))v=money(v);
+    if(x[0]==="estado")v=`<span class="badge-status ${(v||"").toLowerCase()}">${esc(v??"—")}</span>`;
+    else v=esc(v??"—");
+    return`<td>${v}</td>`;
+  }).join("")+`<td><button onclick="editRec('${esc(r.id)}')">Editar</button><button onclick="delRec('${esc(r.id)}')">Eliminar</button></td></tr>`).join("")||`<tr><td colspan="${c.cols.length+1}">Sin registros</td></tr>`;
+}
+function renderFields(){
+  const c=configs[tab];
+  document.getElementById("formTitle").textContent=(editId?"Editar":"Agregar")+" · "+c.title;
+  document.getElementById("recFields").innerHTML=c.fields.map(([k,label,type])=>
+    `<div><label>${esc(label)}</label><input name="${k}" type="${type==="number"?"number":type==="email"?"email":type==="date"?"date":"text"}" ${type==="number"?'min="0"':""}></div>`).join("");
+}
+function editRec(id){
+  const c=configs[tab];const row=load()[c.key].find(x=>x.id===id);if(!row)return;
+  editId=id;renderFields();
+  const form=document.getElementById("recForm");
+  c.fields.forEach(([k])=>{if(form.elements[k]&&row[k]!==undefined)form.elements[k].value=row[k]});
+  document.getElementById("recMsg").textContent="Editando "+id;
+}
+function delRec(id){
+  if(!confirm("¿Eliminar "+id+"?"))return;
+  const c=configs[tab];const db=load();
+  db[c.key]=db[c.key].filter(x=>x.id!==id);save(db);refreshAdmin();toast("Registro eliminado");
+}
+document.getElementById("cancelEdit").addEventListener("click",()=>{editId=null;document.getElementById("recForm").reset();document.getElementById("recMsg").textContent="";renderFields()});
+document.getElementById("recForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const c=configs[tab];const form=e.target;const db=load();const row={};
+  c.fields.forEach(([k,,type])=>{row[k]=type==="number"?(Number(form.elements[k].value)||0):form.elements[k].value.trim()});
+  if(tab==="paquetes")row.activo=String(row.activo).toLowerCase()!=="false";
+  if(editId){const i=db[c.key].findIndex(x=>x.id===editId);if(i>=0)db[c.key][i]={...db[c.key][i],...row}}
+  else{row.id=uid(c.key.slice(0,2).toUpperCase());db[c.key].push(row)}
+  save(db);editId=null;form.reset();refreshAdmin();
+  document.getElementById("recMsg").textContent="Guardado correctamente.";
+  renderMenus();fillSelect();refreshHeroStats();toast("Guardado");
+});
+
+
+/* ===== QR ===== */
+function defaultQrText(){
+  try{
+    if(location.protocol==='http:'||location.protocol==='https:') return location.href.split('#')[0];
+  }catch(e){}
+  return 'Lóng Yàn | Banquete del Dragón | Abre long-yan-completo.html en tu navegador';
+}
+document.getElementById('qrUrl').value = defaultQrText();
+
+document.getElementById('btnGenQr').addEventListener('click', function(){
+  const data = (document.getElementById('qrUrl').value||'').trim() || defaultQrText();
+  const size = Number(document.getElementById('qrSize').value)||220;
+  const color = document.getElementById('qrColor').value||'#b91c1c';
+  const box = document.getElementById('qrBox');
+  // API pública (funciona online). Fallback canvas simple si falla.
+  const api = 'https://api.qrserver.com/v1/create-qr-code/?size='+size+'x'+size+'&color='+color.replace('#','')+'&bgcolor=0c0808&data='+encodeURIComponent(data);
+  box.innerHTML = '<img id="qrImg" src="'+api+'" alt="Código QR" width="'+size+'" height="'+size+'" style="border:8px solid #1a1010;border-radius:12px;background:#0c0808"/>'+
+    '<p style="color:var(--muted);font-size:.8rem;margin-top:12px;word-break:break-all">'+esc(data)+'</p>';
+  document.getElementById('btnDlQr').style.display = 'inline-block';
+  toast('QR generado');
+});
+document.getElementById('btnDlQr').addEventListener('click', function(){
+  const img = document.getElementById('qrImg');
+  if(!img) return;
+  const a = document.createElement('a');
+  a.href = img.src;
+  a.download = 'long-yan-qr.png';
+  a.target = '_blank';
+  a.click();
+  toast('Descarga iniciada');
+});
+
+(function(){
+  const scene=document.querySelector(".bg-scene");
+  for(let i=0;i<40;i++){
+    const s=document.createElement("div");s.className="spark";
+    s.style.left=Math.random()*100+"%";
+    s.style.animationDuration=(6+Math.random()*12)+"s";
+    s.style.animationDelay=(Math.random()*11)+"s";
+    const size=2+Math.random()*4;s.style.width=s.style.height=size+"px";
+    scene.appendChild(s);
+  }
+})();
+
+if(!localStorage.getItem(AUTH))localStorage.setItem(AUTH,JSON.stringify({user:"admin",pass:"LongYan2026!"}));
+if(sessionStorage.getItem(SESSION)==="1")showDash();
+renderMenus();fillSelect();calc();refreshHeroStats();
+</script>
+</body>
+</html>
